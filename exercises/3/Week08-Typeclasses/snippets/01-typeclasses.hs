@@ -35,6 +35,16 @@ zero = 0
 describeTwice :: (Show a) => a -> String
 describeTwice x = show x ++ " " ++ show x
 
+-- Няколко ограничения се изреждат в скоби, разделени със запетая.
+-- Тук елементите (a) трябва да се сравняват, а резултатът (b) е произволно число.
+countGreater :: (Ord a, Num b) => a -> [a] -> b
+countGreater x xs = sum [1 | y <- xs, y > x]
+
+-- Ограниченията може да са и върху една и съща променлива:
+-- сравняваме с 0 (Ord) и събираме (Num).
+sumPositive :: (Ord a, Num a) => [a] -> a
+sumPositive xs = sum [x | x <- xs, x > 0]
+
 -- Ако ограничението е прекалено слабо, GHC отказва да компилира:
 -- wrong :: (Eq a) => a -> a -> Bool
 -- wrong x y = x < y -- грешка: Eq дава само == и /=, за < трябва Ord
@@ -50,3 +60,6 @@ main = do
     print $ zero + (0.5 :: Double)       -- 0.5
     print $ describeTwice 'x'            -- "'x' 'x'"
     print $ describeTwice [1, 2 :: Int]  -- "[1,2] [1,2]"
+    print (countGreater 2 [1, 3, 5 :: Int] :: Int)  -- 2
+    print (countGreater 'c' "haskell" :: Double)    -- 6.0
+    print $ sumPositive [3, -1, 2 :: Int]           -- 5
