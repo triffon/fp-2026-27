@@ -1,8 +1,6 @@
 module Problems where
 
 import Prelude hiding (lookup)
-import GHC.Conc (par)
-import Control.Exception.Base (patError)
 
 {-
 
