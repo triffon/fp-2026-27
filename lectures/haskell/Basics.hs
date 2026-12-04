@@ -5,6 +5,9 @@ fact 0 = 1
 fact n = n * fact (n - 1)
 -}
 
+factcase n = case n of 0 -> 1
+                       n -> n * factcase (n - 1)
+
 -- >>> 2 + 2
 -- 4
 
