@@ -213,7 +213,12 @@ ghci> take 10 (allSublists2 [1..])
 Да се напише функция, която приема функция и връща поток от многократната композиция на функцията.
 
 ```haskell
-composeF f = [f(x), f (f (x)), f (f (f (x))) ...] 
+composeF f = [id, f(x), f (f (x)), f (f (f (x))) ...] 
+```
+
+```haskell
+ghci> (composeF (succ) !! 6) 2
+8
 ```
 
 
