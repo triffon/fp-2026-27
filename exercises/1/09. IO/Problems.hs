@@ -137,6 +137,9 @@ addStudent student system =
   if any (eqStudent student) system then system else student : system
 
 -- add Ime 1 KN fn123 [6,6,6]
+-- приемаме и връщаме системата,
+-- за да можем да приемаме нейно "предишно състояние"
+-- и да връщаме променено такова (напр. след addStudent)
 handleCommand :: System -> IO System
 handleCommand system = do
   str <- getLine
@@ -145,6 +148,7 @@ handleCommand system = do
     "add":xs -> undefined
     "format":xs -> undefined
 
+-- така можем да thread-ваме state в IO
 main :: System -> IO ()
 main system = do
   updatedSystem <- handleCommand system
