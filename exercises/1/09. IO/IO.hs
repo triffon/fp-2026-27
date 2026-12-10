@@ -1,5 +1,7 @@
 module IO where
 
+-- std::cin, std::cout
+
 -- писане на стандартния изход
 -- putStrLn, putStr, putChar, print
 
@@ -9,6 +11,7 @@ module IO where
 -- работа с файлове
 -- readFile, writeFile
 
+-- тези остават за по-късен етап :)
 -- трансформация/композиция на ефекти
 -- fmap, >>=, >>, return
 
