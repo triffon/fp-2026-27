@@ -23,9 +23,14 @@ getDouble = readLn
 
 main :: IO ()
 main = do
-    -- putStr не слага нов ред и изходът често е буфериран: текстът може да се
-    -- появи чак след като потребителят въведе нещо. hFlush stdout (от System.IO)
-    -- изпразва буфера веднага.
+    -- putStr не слага нов ред. Компилираната програма праща изхода към терминала
+    -- чак при '\n', затова "First number: " остава в буфера и не се вижда,
+    -- докато програмата чака на getLine. hFlush stdout (от System.IO) го праща веднага.
+    -- В ghci и runghc изходът не се буферира, затова там работи и без hFlush.
+    -- За да видите проблема: махнете hFlush редовете, компилирайте с
+    -- ghc 03-readShow.hs и пуснете ./03-readShow.
+    -- Вместо hFlush след всеки putStr може в началото на main:
+    --   hSetBuffering stdout NoBuffering
     putStr "First number: "
     hFlush stdout
     x <- getInt
