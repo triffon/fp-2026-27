@@ -36,5 +36,5 @@ main' = do
     putStr (reverseLines s)
 
 -- Изпълнение с вход от файл (пренасочване на стандартния вход):
---   runghc 07-lazyIO.hs < ../lab/poem.txt
+--   runghc 06-lazyIO.hs < ../lab/poem.txt
 -- При ръчно въвеждане краят на входа се обозначава с Ctrl+D (Ctrl+Z на Windows).

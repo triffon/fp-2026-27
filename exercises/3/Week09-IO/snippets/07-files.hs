@@ -61,4 +61,5 @@ main = do
     putStrLn ("First line: " ++ l)
     printNumbered "hello.txt"
     encrypt toUpper "hello.txt" "hello-upper.txt"
-    readFile "hello-upper.txt" >>= putStr
+    upper <- readFile "hello-upper.txt"
+    putStr upper
