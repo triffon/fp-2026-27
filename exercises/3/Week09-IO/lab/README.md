@@ -51,8 +51,16 @@ print $ report [4, 8, 15, 16, 23] == "Сума: 66, средно: 13.2"
 print $ report [] == "Сума: 0, средно: 0.0"
 ```
 
-```bash
-runghc solutions/task02.hs < numbers.txt
+```
+$ cat numbers.txt
+5
+4
+8
+15
+16
+23
+$ runghc solutions/task02.hs < numbers.txt
+Сума: 66, средно: 13.2
 ```
 
 ### Задача 3
@@ -109,6 +117,30 @@ print $ tableRows 0 == []
 print $ tableRow 4 3 == "  3  6  9 12"
 ```
 
+```
+$ runghc solutions/task04.hs
+4
+  1  2  3  4
+  2  4  6  8
+  3  6  9 12
+  4  8 12 16
+```
+
+```
+$ runghc solutions/task04.hs
+10
+   1   2   3   4   5   6   7   8   9  10
+   2   4   6   8  10  12  14  16  18  20
+   3   6   9  12  15  18  21  24  27  30
+   4   8  12  16  20  24  28  32  36  40
+   5  10  15  20  25  30  35  40  45  50
+   6  12  18  24  30  36  42  48  54  60
+   7  14  21  28  35  42  49  56  63  70
+   8  16  24  32  40  48  56  64  72  80
+   9  18  27  36  45  54  63  72  81  90
+  10  20  30  40  50  60  70  80  90 100
+```
+
 ### Задача 5
 Напишете чистата функция `numberLines :: String -> String`, която номерира редовете на текст: пред всеки ред слага номера му (от `1`) и `": "`.
 
@@ -120,8 +152,17 @@ print $ numberLines "one\n\nthree\n" == "1: one\n2: \n3: three\n"
 print $ numberLines "" == ""
 ```
 
-```bash
-runghc solutions/task05.hs < poem.txt
+```
+$ runghc solutions/task05.hs < poem.txt
+1: Жив е той, жив е! Там на Балкана,
+2: потънал в кърви, лежи и пъшка
+3: юнак с дълбока на гърди рана,
+4: юнак във младост и в сила мъжка.
+5: 
+6: На една страна захвърлил пушка,
+7: на друга сабя на две строшена;
+8: очи тъмнеят, глава се люшка,
+9: уста проклинат цяла вселена!
 ```
 
 > Пуснете програмата и без пренасочване и въвеждайте редове на ръка. Номерираният ред се появява веднага след всеки въведен ред, а не чак накрая - `getContents` чете входа мързеливо.
@@ -173,9 +214,14 @@ print $ grepReport "юнак" poem == "3: юнак с дълбока на гър
 print $ grepReport "Гошо" poem == "Съвпадения: 0\n"
 ```
 
-```bash
-runghc solutions/task07.hs юнак poem.txt
-runghc solutions/task07.hs Haskell < message.txt
+```
+$ runghc solutions/task07.hs юнак poem.txt
+3: юнак с дълбока на гърди рана,
+4: юнак във младост и в сила мъжка.
+Съвпадения: 2
+$ runghc solutions/task07.hs Haskell < message.txt
+2: Bring the Haskell notes and do not tell Pesho!
+Съвпадения: 1
 ```
 
 ### Задача 8 :lock:
@@ -202,8 +248,15 @@ print $ caesar 13 (caesar 13 "Haskell") == "Haskell"
 print $ caesar (-5) (caesar 5 "Meet me at 6 pm.") == "Meet me at 6 pm."
 ```
 
-```bash
-runghc solutions/task08.hs 3 message.txt secret.txt
+```
+$ runghc solutions/task08.hs 3 message.txt secret.txt
+Готово: secret.txt и secret.txt.decrypted
+$ cat secret.txt
+Phhw ph dw wkh oleudub dw 6 sp.
+Eulqj wkh Kdvnhoo qrwhv dqg gr qrw whoo Shvkr!
+$ cat secret.txt.decrypted
+Meet me at the library at 6 pm.
+Bring the Haskell notes and do not tell Pesho!
 ```
 
 <details>
