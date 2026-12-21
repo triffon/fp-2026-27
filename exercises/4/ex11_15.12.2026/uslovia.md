@@ -164,6 +164,68 @@ ghci> sumTree t
 55
 ```
 
+#### Задача 4 
+Нека представяме родословното дърво на даден човек, чрез `Btree "String"`, като във върховете стоят имената на съответните прародители. 
+В корена на дървото поставяме името на човека, за когото се отнася родословното дърво, а в ледите поддървета слагаме имената на 
+майките, а в десните на бащите. Например:
+
+```haskell
+t = Node "Pesho" 
+        (Node "Ana" 
+            (Node "Demetra" 
+                (Node "Kornelia" 
+                    (Node "Kalinka" Leaf Leaf) 
+                    (Node "Dimityr" Leaf Leaf)) 
+                (Node "Stamen" 
+                    (Node "Yana" 
+                        (Node "Teodora" Leaf Leaf) 
+                        (Node "Hristo" Leaf Leaf)) 
+                    (Node "Kosta" Leaf Leaf)))  
+            (Node "Radomir" 
+                (Node "Lyubka" 
+                    (Node "Viktoria" Leaf Leaf) 
+                    (Node "Aleksandyr" Leaf Leaf))
+                (Node "Lyuben" 
+                    (Node "Petra" Leaf Leaf) 
+                    (Node "Kaloyan" 
+                        (Node "Detelina" Leaf Leaf) 
+                        (Node "Nayden" Leaf Leaf)))))
+        (Node "Grigor" 
+            (Node "Boryana" 
+                (Node "Mila" 
+                    (Node "Vela" Leaf Leaf) 
+                    Leaf)
+                (Node "Stoyan" 
+                    (Node "Albena" Leaf Leaf) 
+                    (Node "Nayden" Leaf Leaf)))
+            (Node "Stefan" 
+                (Node "Margarita" 
+                    (Node "Maria" Leaf Leaf) 
+                    Leaf)
+                (Node "Pavel" 
+                    (Node "Kalinka" Leaf Leaf) 
+                    (Node "Ognyan" Leaf Leaf))))
+```
+Един човек може да се среща на две места в дървото (при брак между братовчеди). 
+
+#### Задача 4.1
+Да се напише функция `dnaPart t p`, която по дърво и име връща каква част от генетичния код на основния човек се дължи на дадения роднина.
+```haskell
+ghci> dnaPart t "Ognyan"
+6.25e-2
+ghci> dnaPart t "Stefan"
+0.25
+ghci> dnaPart t "Kalinka"
+0.125
+```
+#### Задача 4.2
+Да се напише функция, която за всяко ниво на дървото, връща, колко е запълнено.
+
+```haskell
+ghci> completeness t
+[1.0,1.0,1.0,1.0,0.875,0.125]
+```
+
 ## Типът `Maybe`
 ```haskell
 data Maybe a
@@ -197,7 +259,7 @@ ghci> maybe (0, 0) id (safeDiv 5 0)
 (0,0)
 ```
 
-### Задача 4
+### Задача 5
 Да се напише функция  `integerToNat’ :: Int -> Maybe Nat`, която превръща `Int` в `Nat`, като ако подаденото число е отрицателно да връща `Nothing`.
 ```haskell
 ghci> integerToNat1 (-4)
@@ -206,7 +268,25 @@ ghci> integerToNat1 4
 Just (Succ (Succ (Succ (Succ Zero))))
 ```
 
-### Задача 5
+### Задача 6
+Да се напише функция  `minus' :: Nat -> Nat -> Maybe Nat`, която намира разлика на две естествени числа, само ако тя съществува, иначе връща `Nothing`.
+```haskell
+ghci> minus' (Succ Zero) (Succ (Succ Zero))
+Nothing
+ghci> minus' (Succ (Succ Zero)) (Succ Zero)
+Just (Succ Zero)
+```
+
+### Задача 7
+Да се напише функция `find :: (t -> Bool) -> [t] -> Maybe t`, която намира първото срещане на елемент, който изпълнява даден предикат
+```haskell
+ghci> find even [1, 2, 3]
+Just 2
+ghci> find even [1, 3]
+Nothing
+```
+
+### Задача 8
 Да се напише функция `lookupMaybe :: Eq k => k -> [(k, v)] -> Maybe v`, която търси стойност в асоциативен списък.
 
 ```haskell
