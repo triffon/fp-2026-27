@@ -7,7 +7,33 @@
  - `Triangle` - с три аргумента, дължините на страните му
  - `Cylinder` - с два аргумента, радиуса на основата и височината
 
-Направете така, че фигурите да могат да се отпечатват и да се сравняват за равенство. Създайте по една фигура от всеки тип и я отпечатайте на екрана.
+Направете така, че фигурите да могат да се сравняват за равенство (`deriving`). Отпечатването обаче напишете сами - с инстанция на `Show`, а не с `deriving`, така че фигурите да се печатат по следния начин:
+
+```haskell
+print $ show (Circle 2.5) == "Circle with radius 2.5"
+print $ show (Rectangle 2.5 4.5) == "Rectangle 2.5 x 4.5"
+print $ show (Triangle 5.3 3.9 4.89) == "Triangle with sides 5.3, 3.9, 4.89"
+print $ show (Cylinder 2.5 10) == "Cylinder with radius 2.5 and height 10.0"
+```
+
+Създайте по една фигура от всеки тип и я отпечатайте на екрана.
+
+<details>
+<summary><b>💡 Покажи подсказка</b></summary>
+
+<br>
+
+Инстанцията изглежда като обикновена функция `show` с по един случай за всеки конструктор:
+
+```haskell
+instance Show Shape where
+    show (Circle r) = "Circle with radius " ++ show r
+    ...
+```
+
+Ако сте направили типа параметризиран (`data Shape a = ...`), `show r` изисква `a` да е от `Show`, затова инстанцията е с ограничение: `instance (Show a) => Show (Shape a) where ...` - точно както `Show a => Show [a]` в Prelude.
+
+</details>
 
 ### Задача 2
 Дефинирайте следните функции за `Shape`:
@@ -184,7 +210,73 @@ Pattern matching работи и върху вложени конструкто�
 
 </details>
 
-### Задача 10 :tennis:
+### Задача 10 :racing_car:
+Гошо иска сайтът му за Формула 1 да показва данните по два начина - подробно и съкратено, както на таблото по време на състезанието. Използвайте типовете `Team`, `Result` и `Driver` и класирането `race` от Задача 9 и дефинирайте клас:
+
+```haskell
+class Describable a where
+    describe :: a -> String
+    describeShort :: a -> String
+    describeShort x = map toUpper (take 3 (describe x))
+```
+
+`describeShort` има реализация по подразбиране - първите три букви на подробното описание, с главни букви (`toUpper` е от `Data.Char`). Инстанция, която не напише `describeShort`, получава тази версия наготово.
+
+Клас `Describable` вече дефинирахте в Задача 6 от Седмица 8, но тогава го направихте само за вградени типове. Сега го използвайте за собствените си типове.
+
+Направете следните инстанции:
+ - `Team` - името на отбора (`describe McLaren == "McLaren"`); съкращението е по подразбиране
+ - `Result` - `"P1"`, `"P2"`... за завършил, `"did not finish"` за `DNF` и `"disqualified"` за `DSQ`. Съкращението по подразбиране тук не става (`"DID"`), затова напишете и `describeShort`: `"P1"`, `"P10"`, `"DNF"`, `"DSQ"`
+ - `Driver` - името и отборът, например `"Verstappen (RedBull)"`; съкращението е по подразбиране (`"VER"`)
+ - `(a, b)` за всеки `a` и `b`, които са `Describable` - двете описания, разделени с `": "`, а съкратено - с интервал
+ - `[a]` за всяко `a`, което е `Describable` - описанията на елементите, слепени със `", "`, а съкратено - с интервал
+
+Последните две инстанции са **инстанции с ограничение**: двойка може да се описва само ако и двата ѝ елемента могат, а списък - само ако елементите му могат. Точно така е дефинирана и стандартната `instance Show a => Show [a]`, благодарение на която `show [1, 2, 3]` работи за всеки списък от `Show` елементи. Така с един и същ `describe` описваме и един пилот, и неговия резултат (`(Driver, Result)`), и цялото класиране (`[(Driver, Result)]`).
+
+```haskell
+print $ describe McLaren == "McLaren"
+print $ describeShort McLaren == "MCL"
+
+print $ describe (Finished 1) == "P1"
+print $ describe DNF == "did not finish"
+print $ describeShort DNF == "DNF"
+print $ describeShort (Finished 10) == "P10"
+
+print $ describe (Driver "Verstappen" RedBull) == "Verstappen (RedBull)"
+print $ describeShort (Driver "Verstappen" RedBull) == "VER"
+
+print $ describe (Driver "Hamilton" Mercedes, DNF) == "Hamilton (Mercedes): did not finish"
+print $ describeShort (Driver "Hamilton" Mercedes, DNF) == "HAM DNF"
+
+print $ describe (take 2 race) == "Verstappen (RedBull): P1, Norris (McLaren): P2"
+print $ describeShort (take 3 race) == "VER P1 NOR P2 PIA P3"
+print $ describe ([] :: [Team]) == ""
+```
+
+<details>
+<summary><b>💡 Покажи подсказка</b></summary>
+
+<br>
+
+За `Team` не е нужно да изписвате петте отбора - `Team` вече е от `Show` (`deriving`), така че `describe = show`.
+
+В инстанцията за `Result` напишете и двете функции. За `describeShort` е достатъчно да хванете `DNF` и `DSQ`, а за всичко останало да върнете `describe r`.
+
+Инстанциите с ограничение се пишат с ограничението преди `=>`:
+
+```haskell
+instance (Describable a, Describable b) => Describable (a, b) where
+    describe (x, y) = describe x ++ ": " ++ describe y
+    describeShort (x, y) = describeShort x ++ " " ++ describeShort y
+
+instance (Describable a) => Describable [a] where
+    describe = intercalate ", " . map describe
+    describeShort = unwords . map describeShort
+```
+
+</details>
+
+### Задача 11 :tennis:
 След като обобщи сезона (Седмица 8), Гошо иска да проследи и един-единствен гейм - точка по точка. Дефинирайте типовете:
 
 ```haskell
@@ -230,7 +322,7 @@ print $ playGame [A, A, A, B, A] == Won A
 
 </details>
 
-### Задача 11 :money_with_wings:
+### Задача 12 :money_with_wings:
 Гошо получи стипендията (Седмица 8), но парите пак свършиха на 20-о число и той не разбира защо. Помогнете му да си направи сметката. Дефинирайте типа:
 
 ```haskell
@@ -297,17 +389,19 @@ print $ cutParties 400 month == [Rent 250, Food "Кауфланд" 80, Food "Д�
 
 </details>
 
-### Задача 12 :abacus:
-Haskell е любимият език за писане на компилатори и интерпретатори, и причината е точно в алгебричните типове - едно дърво на израз е една дефиниция на `data`, а всяка операция върху него е функция с pattern matching по конструкторите. Дефинирайте типа:
+### Задача 13 :abacus:
+Haskell е любимият език за писане на компилатори и интерпретатори, и причината е точно в алгебричните типове - едно дърво на израз е една дефиниция на `data`, а всяка операция върху него е функция с pattern matching по конструкторите. Дори отпечатването е просто още една такава функция - `show` от собствена инстанция на `Show`. Дефинирайте типа:
 
 ```haskell
 data Expr = Num Double | Var String | Add Expr Expr | Mul Expr Expr | Neg Expr
-    deriving (Show, Eq)
+    deriving (Eq)
 ```
+
+`Show` този път не е изведен - изразите ще печатаме като математически формули.
 
 Напишете следните функции:
  - `eval :: [(String, Double)] -> Expr -> Double` - стойността на израза при дадено обкръжение (асоциативен списък от променливи и стойностите им; използвайте `lookup`). При липсваща променлива хвърлете грешка с `error`.
- - `showExpr :: Expr -> String` - изразът като низ с **минимален** брой скоби: `"x + 2"`, `"(x + 2) * 3"`, `"x * 2 + 3"`, `"-(x + 2)"`, `"-x"`. Целите числа се печатат без `.0` (`Num 3` е `"3"`, `Num 2.5` е `"2.5"`).
+ - `instance Show Expr` - `show` връща израза като низ с **минимален** брой скоби: `"x + 2"`, `"(x + 2) * 3"`, `"x * 2 + 3"`, `"-(x + 2)"`, `"-x"`. Целите числа се печатат без `.0` (`Num 3` е `"3"`, `Num 2.5` е `"2.5"`). Така `print` на израз показва направо формулата.
  - `simplify :: Expr -> Expr` - опростява израза, като прилага рекурсивно (отдолу нагоре) правилата `e + 0 = e`, `0 + e = e`, `e * 1 = e`, `1 * e = e`, `e * 0 = 0`, `0 * e = 0`, `-(-e) = e` и пресмята операциите върху константи (`Add (Num a) (Num b)` става `Num (a + b)`, аналогично за `Mul` и `Neg`)
  - `derivative :: String -> Expr -> Expr` - символната производна на израза по дадена променлива (правило за сумата, правило за произведението, производна на `Neg`), опростена със `simplify`
 
@@ -316,12 +410,12 @@ print $ eval [] (Add (Num 2) (Mul (Num 3) (Num 4))) == 14
 print $ eval [("x", 5)] (Mul (Add (Var "x") (Num 1)) (Num 2)) == 12
 print $ eval [("x", 2), ("y", 3)] (Neg (Add (Var "x") (Var "y"))) == -5
 
-print $ showExpr (Add (Var "x") (Num 2)) == "x + 2"
-print $ showExpr (Mul (Add (Var "x") (Num 2)) (Num 3)) == "(x + 2) * 3"
-print $ showExpr (Add (Mul (Var "x") (Num 2)) (Num 3)) == "x * 2 + 3"
-print $ showExpr (Neg (Add (Var "x") (Num 2))) == "-(x + 2)"
-print $ showExpr (Neg (Var "x")) == "-x"
-print $ showExpr (Mul (Num 2.5) (Neg (Var "y"))) == "2.5 * -y"
+print $ show (Add (Var "x") (Num 2)) == "x + 2"
+print $ show (Mul (Add (Var "x") (Num 2)) (Num 3)) == "(x + 2) * 3"
+print $ show (Add (Mul (Var "x") (Num 2)) (Num 3)) == "x * 2 + 3"
+print $ show (Neg (Add (Var "x") (Num 2))) == "-(x + 2)"
+print $ show (Neg (Var "x")) == "-x"
+print $ show (Mul (Num 2.5) (Neg (Var "y"))) == "2.5 * -y"
 
 print $ simplify (Add (Var "x") (Num 0)) == Var "x"
 print $ simplify (Mul (Num 1) (Add (Num 0) (Var "x"))) == Var "x"
@@ -337,7 +431,7 @@ print $ derivative "x" (Mul (Num 2) (Var "x")) == Num 2
 print $ derivative "x" (Mul (Var "x") (Var "x")) == Add (Var "x") (Var "x")
 print $ derivative "x" (Neg (Mul (Var "x") (Var "y"))) == Neg (Var "y")
 print $ derivative "x" (Add (Mul (Var "x") (Var "x")) (Mul (Num 3) (Var "x"))) == Add (Add (Var "x") (Var "x")) (Num 3)
-print $ showExpr (derivative "x" (Add (Mul (Var "x") (Var "x")) (Mul (Num 3) (Var "x")))) == "x + x + 3"
+print $ show (derivative "x" (Add (Mul (Var "x") (Var "x")) (Mul (Num 3) (Var "x")))) == "x + x + 3"
 print $ eval [("x", 2)] (derivative "x" (Add (Mul (Var "x") (Var "x")) (Mul (Num 3) (Var "x")))) == 7
 ```
 
@@ -348,7 +442,7 @@ print $ eval [("x", 2)] (derivative "x" (Add (Mul (Var "x") (Var "x")) (Mul (Num
 
 Всички функции следват структурата на типа - по един случай за всеки от петте конструктора, с рекурсивно извикване за поддърветата на `Add`, `Mul` и `Neg`.
 
-За `showExpr` събирането е с най-нисък приоритет, така че единствено то има нужда от скоби - когато е аргумент на умножение. Аргументът на `Neg` се огражда винаги, освен ако не е число или променлива. За целите числа проверете дали `x == fromIntegral (round x)`.
+За `show` събирането е с най-нисък приоритет, така че единствено то има нужда от скоби - когато е аргумент на умножение. Аргументът на `Neg` се огражда винаги, освен ако не е число или променлива. За целите числа проверете дали `x == fromIntegral (round x)`.
 
 За `simplify` първо опростете поддърветата, а после направете `case` по двойката от резултатите, например:
 
