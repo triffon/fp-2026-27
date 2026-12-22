@@ -8,6 +8,9 @@ main = do
     print $ describeShape (Triangle 3 4 (5 :: Int))  -- "Triangle 3 4 5 has perimeter 12"
     print $ g 10 (3 :: Int)                 -- Neshto 3
     print $ g 10 (0 :: Int)                 -- Nishto
+    print $ safeDivide 10 (3 :: Int)        -- Validno 3
+    print $ safeDivide 10 (0 :: Int)        -- Greshka DelenieNaNula
+    print $ safeDivide 10 (-2 :: Int)       -- Greshka DrugaProstotiq
 
 -- Рекурсивен параметризиран тип: списък от елементи от тип a е или празен,
 -- или елемент, залепен пред друг списък (точно като [] и (:) в Prelude).
@@ -51,14 +54,26 @@ data Option a = Nishto | Neshto a
     deriving (Show)
 
 data Greshka = DelenieNaNula | DrugaProstotiq | Greshka10
+    deriving (Show)
 
 -- Аналог на вградения Either: лявата страна (Greshka) носи грешка, дясната
--- (Validno) - валиден резултат. Типовете и конструкторите са в различни
--- пространства от имена, затова типът Greshka и конструкторът Greshka не си пречат.
-data Either a b = Greshka a | Validno b
+-- (Validno) - валиден резултат. Кръщаваме го Rezultat, защото Either вече има
+-- в Prelude и при използване двете имена биха се сблъскали. Типовете и
+-- конструкторите са в различни пространства от имена, затова типът Greshka и
+-- конструкторът Greshka не си пречат.
+data Rezultat a b = Greshka a | Validno b
+    deriving (Show)
 
 -- Безопасно деление: вместо грешка при делител 0 връщаме Nishto.
 -- div иска (Integral a); ограничението се пише преди =>, а не като аргумент.
 g :: (Integral a) => a -> a -> Option a
 g _ 0 = Nishto
 g a b = Neshto (a `div` b)
+
+-- Същото деление, но с Rezultat: при Nishto знаем само, че няма резултат,
+-- а Greshka казва и ЗАЩО няма. Guards работят както винаги.
+safeDivide :: (Integral a) => a -> a -> Rezultat Greshka a
+safeDivide a b
+    | b == 0 = Greshka DelenieNaNula
+    | b < 0 = Greshka DrugaProstotiq
+    | otherwise = Validno (a `div` b)

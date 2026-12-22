@@ -12,6 +12,17 @@ main = do
     print $ describeList [1, 2, 3]   -- "starts with 1"
     print $ describeList []          -- "empty"
 
+    print $ safeDivE 10 2            -- Right 5
+    print $ safeDivE 10 0            -- Left "division by zero"
+    print $ safeDivE 10 2 == Right 5 -- True
+    print $ describeDivE 10 2        -- "quotient is 5"
+    print $ describeDivE 10 0        -- "error: division by zero"
+    print $ divOrZeroE 7 0           -- 0
+    print $ checkAge 20              -- Right 20
+    print $ checkAge (-3)            -- Left NegativeAge
+    print $ checkAge 200             -- Left TooOld
+    print $ describeAge 200          -- "too old to be true"
+
 -- Maybe a е вграден тип: стойността е или Nothing (няма резултат), или Just x.
 --   data Maybe a = Nothing | Just a
 -- Използва се вместо error, когато липсата на резултат е нормален случай,
@@ -46,3 +57,43 @@ divOrZero a b =
     in case result of
         Nothing -> 0
         Just q -> q
+
+-- Either e a също е вграден тип: стойността е или Left грешка, или Right x.
+--   data Either e a = Left e | Right a
+-- Като Maybe, но при неуспех носи и информация ЗАЩО - Nothing мълчи, а Left
+-- казва какво е станало. По конвенция Left е грешката, Right - верният резултат.
+safeDivE :: Int -> Int -> Either String Int
+safeDivE _ 0 = Left "division by zero"
+safeDivE a b = Right (div a b)
+
+-- case работи по същия начин: по един клон за Left и за Right.
+describeDivE :: Int -> Int -> String
+describeDivE a b =
+    case safeDivE a b of
+        Left err -> "error: " ++ err
+        Right q -> "quotient is " ++ show q
+
+divOrZeroE :: Int -> Int -> Int
+divOrZeroE a b =
+    let result = safeDivE a b
+    in case result of
+        Left _ -> 0
+        Right q -> q
+
+-- Вместо низ, грешката може да е наш изброен тип - така всички възможни грешки
+-- са изброени в типа и case трябва да ги обработи.
+data AgeError = NegativeAge | TooOld
+    deriving (Show, Eq)
+
+checkAge :: Int -> Either AgeError Int
+checkAge n
+    | n < 0 = Left NegativeAge
+    | n > 150 = Left TooOld
+    | otherwise = Right n
+
+describeAge :: Int -> String
+describeAge n =
+    case checkAge n of
+        Left NegativeAge -> "age cannot be negative"
+        Left TooOld -> "too old to be true"
+        Right age -> "valid age " ++ show age
